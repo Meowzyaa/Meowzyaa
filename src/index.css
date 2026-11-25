@@ -1,7 +1,8 @@
 /* ============================================================
    meowzyaa.dev, set like a record label's catalogue page.
    Card stock, ink, one spot colour. Tracklists are real tables
-   with hairline rules, and nothing moves.
+   with hairline rules. The only things that move are the record
+   (it turns) and the cover coming in; both stop under reduced motion.
    ============================================================ */
 
 :root {
@@ -36,6 +37,11 @@
     --spot: #ff5a2e;
     --spot-ink: #1a0d07;
   }
+
+  body::after {
+    opacity: 0.05;
+    mix-blend-mode: screen;
+  }
 }
 
 *,
@@ -57,6 +63,18 @@ body {
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/* a little paper grain, drawn once and laid over everything */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 h1,
@@ -134,6 +152,11 @@ a:focus-visible {
 .nav-disc {
   width: 22px;
   height: 22px;
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.nav-mark:hover .nav-disc {
+  transform: rotate(180deg);
 }
 
 .disc-face {
@@ -162,7 +185,8 @@ a:focus-visible {
 }
 
 .nav-links a:hover {
-  border-bottom-color: currentColor;
+  border-bottom-color: var(--spot);
+  color: var(--spot);
 }
 
 /* ---------- sheet ---------- */
@@ -221,8 +245,38 @@ a:focus-visible {
   text-transform: uppercase;
 }
 
+.title span {
+  display: block;
+  animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 .title span:last-child {
   color: var(--spot);
+  animation-delay: 0.12s;
+}
+
+.liner,
+.release-data {
+  animation: fade 0.9s ease 0.3s both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 -10% 0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .liner {
@@ -264,6 +318,45 @@ a:focus-visible {
   font-size: clamp(28px, 3.6vw, 44px);
   line-height: 1;
   text-transform: uppercase;
+}
+
+.release-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.playing {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.playing i {
+  width: 3px;
+  height: 100%;
+  background: var(--spot);
+  transform-origin: bottom;
+  animation: bounce 1.1s ease-in-out infinite;
+}
+
+.playing i:nth-child(2) {
+  animation-delay: -0.4s;
+}
+
+.playing i:nth-child(3) {
+  animation-delay: -0.75s;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
 }
 
 .release-count {
@@ -360,9 +453,18 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+.col-action a {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
 .col-action a:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--spot);
+  border-color: var(--spot);
+  color: var(--spot-ink);
+}
+
+.col-action a:hover .arrow {
+  transform: translate(1px, -1px);
 }
 
 .arrow {
@@ -371,15 +473,29 @@ a:focus-visible {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.4;
+  transition: transform 0.2s ease;
 }
 
-.tracklist tbody tr:hover .col-no {
+.tracklist tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.tracklist tbody tr:hover {
+  background: color-mix(in srgb, var(--spot) 6%, transparent);
+}
+
+.tracklist tbody tr:hover .col-no,
+.tracklist tbody tr:hover .track-title {
   color: var(--spot);
 }
 
-/* ---------- side B and its label ---------- */
+.track-title {
+  transition: color 0.2s ease;
+}
 
-.side-b {
+/* ---------- side A and its label ---------- */
+
+.side-a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 clamp(32px, 5vw, 72px);
@@ -390,6 +506,21 @@ a:focus-visible {
   display: block;
   width: clamp(180px, 20vw, 250px);
   margin-bottom: 4px;
+}
+
+.label-spin {
+  transform-origin: 120px 120px;
+  animation: spin 14s linear infinite;
+}
+
+.label:hover .label-spin {
+  animation-play-state: paused;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .label-disc {
@@ -418,6 +549,7 @@ a:focus-visible {
   font-stretch: 62%;
   font-size: 27px;
   letter-spacing: 0.02em;
+  word-spacing: 0.18em;
 }
 
 .label-hole {
@@ -489,7 +621,7 @@ a:focus-visible {
     max-width: 44ch;
   }
 
-  .side-b {
+  .side-a {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -578,6 +710,17 @@ a:focus-visible {
   .credit {
     grid-template-columns: 96px minmax(0, 1fr);
   }
+
+  .label {
+    width: 160px;
+  }
+}
+
+/* the disc alone is enough of a home link when three nav items need the room */
+@media (max-width: 440px) {
+  .nav-mark span {
+    display: none;
+  }
 }
 
 @media (max-width: 520px) {
@@ -585,5 +728,14 @@ a:focus-visible {
      viewport: it fills a 390px phone and still clears a 320px one */
   .title {
     font-size: 17.5vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
