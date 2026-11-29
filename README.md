@@ -1,6 +1,6 @@
-# Meowzya
+# meowzya
 
-Game soundtracks, rearranged.
+Post-rock, ambient and doom, with some game music on the side.
 
 - [YouTube](https://www.youtube.com/@meowzyatheone)
 - [Spotify](https://open.spotify.com/artist/6L0O8uaWjw0r8qKMVH20DM)
