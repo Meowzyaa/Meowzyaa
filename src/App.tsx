@@ -24,44 +24,51 @@ type Contact = {
 // Every line here should be checkable against a repo, a commit or a live URL.
 const SIDES: readonly Side[] = [
   {
-    id: "work",
+    id: "music",
     side: "Side A",
-    name: "Software",
+    name: "Music",
     releases: [
       {
         no: "A1",
+        title: "Meowzya",
+        note: "Game soundtrack arrangements, produced in FL Studio and published with their own music videos.",
+        format: "YouTube",
+        action: { label: "Listen", href: "https://www.youtube.com/@meowzyatheone" }
+      }
+    ]
+  },
+  {
+    id: "work",
+    side: "Side B",
+    name: "Programming",
+    releases: [
+      {
+        no: "B1",
         title: "chemprep",
-        note: "Revision site for the NIS grade 12 chemistry exam. Every question from the 2014 to 2025 past papers, sorted by syllabus topic and marked against the official keys where they exist.",
+        note: "Revision site for the NIS grade 12 chemistry exam. 356 questions from twelve past papers (2014 to 2025), sorted by syllabus unit, with tutor and exam modes, spaced review and the official keys where they exist.",
         format: "JavaScript, Perl",
         action: { label: "Open", href: "https://meowzyaa.dev/chemprep/" }
       },
       {
-        no: "A2",
+        no: "B2",
+        title: "delta",
+        note: "The maths sibling of chemprep, for the NIS grade 12 mathematics exam. 141 tasks across 22 units in the style of the three papers, each with a worked solution. The tasks are AI-generated and labelled as such.",
+        format: "JavaScript",
+        action: { label: "Open", href: "https://meowzyaa.dev/delta/" }
+      },
+      {
+        no: "B3",
         title: "NovaNIS",
         note: "My fork of enis2, an open-source client for the NIS electronic diary: grades and the report card in a web app built for phones, with a Fastify proxy because NIS has no public API.",
         format: "Vue, Vite, Fastify",
         action: { label: "Source", href: "https://github.com/Meowzyaa/enis2" }
       },
       {
-        no: "A3",
+        no: "B4",
         title: "meowzyaa.dev",
         note: "This site. Built with Vite and deployed to GitHub Pages on every push.",
         format: "React, TypeScript",
         action: { label: "Source", href: "https://github.com/Meowzyaa/Meowzyaa" }
-      }
-    ]
-  },
-  {
-    id: "music",
-    side: "Side B",
-    name: "Music",
-    releases: [
-      {
-        no: "B1",
-        title: "Meowzya",
-        note: "Game soundtrack arrangements, produced in FL Studio and published with their own music videos.",
-        format: "YouTube",
-        action: { label: "Watch", href: "https://www.youtube.com/@meowzyatheone" }
       }
     ]
   }
@@ -78,8 +85,8 @@ const CONTACTS: readonly Contact[] = [
 const CATALOGUE = "MZY-2026";
 
 const NAV = [
-  { label: "Work", href: "#work" },
   { label: "Music", href: "#music" },
+  { label: "Programming", href: "#work" },
   { label: "Contact", href: "#contact" }
 ];
 
@@ -116,23 +123,44 @@ function CentreLabel(): ReactElement {
     <svg className="label" viewBox="0 0 240 240" role="img" aria-label="Record label reading Meowzyaa, Shaimardan Azamat, Almaty">
       <defs>
         <path id="rim" d="M 120 120 m -86 0 a 86 86 0 1 1 172 0 a 86 86 0 1 1 -172 0" />
+        <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.28" />
+          <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.18" />
+        </linearGradient>
       </defs>
-      <circle className="label-disc" cx="120" cy="120" r="116" />
-      <circle className="label-ring" cx="120" cy="120" r="100" />
-      <circle className="label-ring" cx="120" cy="120" r="72" />
-      <text className="label-rim">
-        <textPath href="#rim" textLength="532" lengthAdjust="spacing">
-          MEOWZYAA · SHAIMARDAN AZAMAT · ALMATY · 2026 ·
-        </textPath>
-      </text>
-      <text className="label-side" x="120" y="104" textAnchor="middle">
-        SIDE B
-      </text>
-      <text className="label-cat" x="120" y="152" textAnchor="middle">
-        {CATALOGUE}
-      </text>
+      {/* the label turns; the light on it stays put */}
+      <g className="label-spin">
+        <circle className="label-disc" cx="120" cy="120" r="116" />
+        <circle className="label-ring" cx="120" cy="120" r="100" />
+        <circle className="label-ring" cx="120" cy="120" r="72" />
+        <text className="label-rim">
+          <textPath href="#rim" textLength="532" lengthAdjust="spacing">
+            MEOWZYAA · SHAIMARDAN AZAMAT · ALMATY · 2026 ·
+          </textPath>
+        </text>
+        <text className="label-side" x="120" y="104" textAnchor="middle">
+          SIDE A
+        </text>
+        <text className="label-cat" x="120" y="152" textAnchor="middle">
+          {CATALOGUE}
+        </text>
+      </g>
+      <circle cx="120" cy="120" r="116" fill="url(#sheen)" />
       <circle className="label-hole" cx="120" cy="120" r="7" />
     </svg>
+  );
+}
+
+// three bars that bounce while the side is "playing"
+function Playing(): ReactElement {
+  return (
+    <span className="playing" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </span>
   );
 }
 
@@ -140,7 +168,10 @@ function Tracklist({ side }: { readonly side: Side }): ReactElement {
   return (
     <section className="release" id={side.id} aria-labelledby={`${side.id}-title`}>
       <div className="release-head">
-        <p className="release-side">{side.side}</p>
+        <p className="release-side">
+          {side.id === "music" && <Playing />}
+          {side.side}
+        </p>
         <h2 id={`${side.id}-title`} className="release-title">
           {side.name}
           <span className="release-count">({String(side.releases.length).padStart(2, "0")})</span>
@@ -184,7 +215,7 @@ function Tracklist({ side }: { readonly side: Side }): ReactElement {
 }
 
 export default function App(): ReactElement {
-  const [sideA, sideB] = SIDES;
+  const [music, programming] = SIDES;
 
   return (
     <>
@@ -225,16 +256,16 @@ export default function App(): ReactElement {
             </h1>
           </div>
           <p className="liner">
-            Student at NIS Almaty. I build web apps, tutor, and arrange music as <em>Meowzya</em>. This is the tracklist so far.
+            Student at NIS Almaty. I arrange music as <em>Meowzya</em>, build web apps and tutor. This is the tracklist so far.
           </p>
         </section>
 
         <main>
-          <Tracklist side={sideA} />
-          <div className="side-b">
-            <Tracklist side={sideB} />
+          <div className="side-a">
+            <Tracklist side={music} />
             <CentreLabel />
           </div>
+          <Tracklist side={programming} />
         </main>
 
         <section className="release" id="contact" aria-labelledby="contact-title">
