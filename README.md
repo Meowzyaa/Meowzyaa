@@ -1,14 +1,12 @@
-# Shaimardan Azamat
+# Meowzya
 
-Student at NIS Almaty. I make music as Meowzya, build web apps and tutor.
+Game soundtracks, rearranged.
 
-- **[Meowzya on YouTube](https://www.youtube.com/@meowzyatheone)**: game soundtrack arrangements
-- **[chemprep](https://meowzyaa.dev/chemprep/)**: revision site for the NIS grade 12 chemistry exam, built from the 2014 to 2025 past papers
-- **[delta](https://meowzyaa.dev/delta/)**: the maths sibling of chemprep for the NIS grade 12 mathematics exam (AI-generated tasks, labelled as such)
-- **[NovaNIS](https://github.com/Meowzyaa/enis2)**: my fork of enis2, a client for the NIS electronic diary (Vue, Vite, Fastify)
-- **[meowzyaa.dev](https://meowzyaa.dev)**: my site, and the source for it is this repo (React, TypeScript, Vite)
+- [YouTube](https://www.youtube.com/@meowzyatheone)
+- [Spotify](https://open.spotify.com/artist/6L0O8uaWjw0r8qKMVH20DM)
+- [Apple Music](https://music.apple.com/artist/meowzya/1887674441)
 
-Reach me at meowzya@proton.me or on [Telegram](https://t.me/roarinx).
+Contact: meowzya@proton.me or [Telegram](https://t.me/roarinx).
 
 ## This repo
 

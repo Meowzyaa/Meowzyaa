@@ -1,10 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-// Fonts are bundled rather than fetched from Google: the condensed headline is
-// sized for Archivo, and a wide fallback would run it off the page.
-import "@fontsource-variable/archivo/standard.css";
-import "@fontsource/dm-mono/400.css";
-import "@fontsource/dm-mono/500.css";
+// Fonts are bundled rather than fetched from Google: the wordmark is sized for
+// Unbounded's width, and a different fallback would change how much it fills.
+import "@fontsource-variable/unbounded/wght.css";
+import "@fontsource-variable/figtree/wght.css";
 import App from "./App.tsx";
 import "./index.css";
 
