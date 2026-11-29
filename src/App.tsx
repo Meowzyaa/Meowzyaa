@@ -1,42 +1,78 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
 
-type Platform = {
-  readonly name: string;
-  readonly what: string;
-  readonly href: string;
-};
+const SPOTIFY_ARTIST = "6L0O8uaWjw0r8qKMVH20DM";
 
-const SPOTIFY_ID = "6L0O8uaWjw0r8qKMVH20DM";
+// Releases on Spotify, titles exactly as published there.
+const RELEASES = [
+  { title: "not sanctuary", href: "https://open.spotify.com/album/1B2dvw1egbyDhldpAiIrkx" },
+  { title: "to be forgotten", href: "https://open.spotify.com/album/2huC93onXtZLt8cSn7Ipbm" },
+  { title: "Gentle 54", href: "https://open.spotify.com/album/6458keX4zZ0l6bmR9XXGu6" }
+] as const;
 
-const PLATFORMS: readonly Platform[] = [
-  {
-    name: "YouTube",
-    what: "Every arrangement with its music video",
-    href: "https://www.youtube.com/@meowzyatheone"
-  },
-  {
-    name: "Spotify",
-    what: "Stream the releases",
-    href: `https://open.spotify.com/artist/${SPOTIFY_ID}`
-  },
-  {
-    name: "Apple Music",
-    what: "Stream or buy the releases",
-    href: "https://music.apple.com/artist/meowzya/1887674441"
-  }
-];
+const PLATFORMS = [
+  { name: "spotify", href: `https://open.spotify.com/artist/${SPOTIFY_ARTIST}` },
+  { name: "apple music", href: "https://music.apple.com/artist/meowzya/1887674441" },
+  { name: "youtube", href: "https://www.youtube.com/@meowzyatheone" }
+] as const;
 
 const CONTACTS = [
-  { via: "Email", handle: "meowzya@proton.me", href: "mailto:meowzya@proton.me" },
-  { via: "Telegram", handle: "@roarinx", href: "https://t.me/roarinx" }
+  { via: "email", handle: "meowzya@proton.me", href: "mailto:meowzya@proton.me" },
+  { via: "telegram", handle: "@roarinx", href: "https://t.me/roarinx" }
 ] as const;
 
 /* ------------------------------------------------------------------
-   The sound field: rings spreading from a point, with a beat that
-   travels outward through them. The point follows the pointer.
+   Fog: a low-resolution noise field with a dim light behind it,
+   reduced to five tones with an ordered dither and drawn at about
+   twelve frames a second, so it moves like old film, not like an app.
+   The light drifts toward the pointer.
    ------------------------------------------------------------------ */
 
-function SoundField(): ReactElement {
+const CELL = 4; // css pixels per fog pixel
+const FRAME_MS = 85;
+
+// darkest to lightest; the last two are only used near the light
+const FOG: readonly (readonly [number, number, number])[] = [
+  [20, 24, 28],
+  [32, 38, 44],
+  [56, 63, 69],
+  [100, 104, 106],
+  [216, 210, 196]
+];
+const LAMP: readonly (readonly [number, number, number])[] = [
+  [20, 24, 28],
+  [44, 38, 34],
+  [92, 66, 44],
+  [160, 108, 60],
+  [217, 154, 78]
+];
+
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16 - 0.5);
+
+function hash(x: number, y: number): number {
+  let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+function noise(x: number, y: number): number {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi);
+  const b = hash(xi + 1, yi);
+  const c = hash(xi, yi + 1);
+  const d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+function fbm(x: number, y: number): number {
+  return noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3) * 0.15;
+}
+
+function Fog(): ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -45,82 +81,78 @@ function SoundField(): ReactElement {
     if (!canvas || !ctx) return;
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const RINGS = 46;
-    const STEPS = 160;
-
-    let width = 0;
-    let height = 0;
+    let w = 0;
+    let h = 0;
+    let image: ImageData | null = null;
     let frame = 0;
+    let last = -Infinity;
     let visible = true;
-    // where the rings come from, and where the pointer wants them to come from
-    const source = { x: 0.68, y: 0.42 };
-    const target = { x: 0.68, y: 0.42 };
+    const light = { x: 0.7, y: 0.5 };
+    const target = { x: 0.7, y: 0.5 };
 
     function resize(): void {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = canvas!.clientWidth;
-      height = canvas!.clientHeight;
-      canvas!.width = Math.round(width * dpr);
-      canvas!.height = Math.round(height * dpr);
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      w = Math.max(1, Math.round(canvas!.clientWidth / CELL));
+      h = Math.max(1, Math.round(canvas!.clientHeight / CELL));
+      canvas!.width = w;
+      canvas!.height = h;
+      image = ctx!.createImageData(w, h);
     }
 
-    function draw(time: number): void {
-      const t = time / 1000;
-      source.x += (target.x - source.x) * 0.04;
-      source.y += (target.y - source.y) * 0.04;
+    function draw(t: number): void {
+      if (!image) return;
+      light.x += (target.x - light.x) * 0.08;
+      light.y += (target.y - light.y) * 0.08;
 
-      const cx = source.x * width;
-      const cy = source.y * height;
-      const reach = Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy));
-      const gap = reach / RINGS;
-      // the beat: a band that runs from the centre to the edge every 3.2 s
-      const beat = ((t / 3.2) % 1) * RINGS;
+      const data = image.data;
+      // measure in units of the shorter side, so the light is the same size on a phone and a monitor
+      const unit = Math.min(w, h);
+      const lx = (light.x * w) / unit;
+      const ly = (light.y * h) / unit;
+      const drift = t * 0.04;
 
-      ctx!.clearRect(0, 0, width, height);
-      ctx!.lineJoin = "round";
+      for (let y = 0; y < h; y++) {
+        const ny = y / h;
+        // fog sits heaviest in a band a little below the middle, like a field at dusk
+        const band = Math.exp(-(((ny - 0.6) / 0.22) ** 2));
+        // and the bottom edge sinks into the page colour
+        const sink = 1 - 0.7 * Math.max(0, Math.min(1, (ny - 0.82) / 0.18));
+        const py = y / unit;
+        for (let x = 0; x < w; x++) {
+          const px = x / unit;
+          const f = fbm(px * 2.2 + drift, py * 4 + drift * 0.3);
+          const dx = px - lx;
+          const dy = py - ly;
+          const d2 = dx * dx + dy * dy;
+          // the light only shows where the fog is thick enough to catch it
+          const glow = (Math.exp(-d2 / 0.006) * 0.55 + Math.exp(-d2 / 0.06) * 0.3) * (0.5 + 0.7 * f);
 
-      for (let i = 1; i <= RINGS; i++) {
-        const base = i * gap;
-        const near = Math.max(0, 1 - Math.abs(i - beat) / 3.5);
-        // inner rings wobble less, or they cross each other and knot up
-        const wobble = gap * (0.35 + 0.9 * near) * Math.min(1, i / 8);
-        const fade = 1 - i / (RINGS + 4);
+          const b = (0.06 + f * (0.28 + 0.5 * band) + glow) * sink;
+          const level = Math.max(0, Math.min(4, Math.floor(b * 4 + BAYER[(y & 3) * 4 + (x & 3)] + 0.5)));
+          const warm = Math.min(1, glow * 1.8);
+          const cold = FOG[level];
+          const lamp = LAMP[level];
 
-        // mint near the centre, lavender at the edge
-        const mix = i / RINGS;
-        const r = Math.round(122 + (180 - 122) * mix);
-        const g = Math.round(240 + (155 - 240) * mix);
-        const b = Math.round(212 + (255 - 212) * mix);
-        ctx!.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(0.22 + 0.68 * near) * fade + 0.05})`;
-        ctx!.lineWidth = 1 + 1.4 * near;
-
-        ctx!.beginPath();
-        for (let s = 0; s <= STEPS; s++) {
-          const a = (s / STEPS) * Math.PI * 2;
-          const radius =
-            base +
-            wobble *
-              (Math.sin(a * 3 + t * 0.7 + i * 0.22) * 0.6 +
-                Math.sin(a * 5 - t * 0.45 + i * 0.13) * 0.3 +
-                Math.sin(a * 2 + t * 0.3) * 0.4);
-          const x = cx + Math.cos(a) * radius;
-          const y = cy + Math.sin(a) * radius;
-          if (s === 0) ctx!.moveTo(x, y);
-          else ctx!.lineTo(x, y);
+          const i = (y * w + x) * 4;
+          data[i] = cold[0] + (lamp[0] - cold[0]) * warm;
+          data[i + 1] = cold[1] + (lamp[1] - cold[1]) * warm;
+          data[i + 2] = cold[2] + (lamp[2] - cold[2]) * warm;
+          data[i + 3] = 255;
         }
-        ctx!.stroke();
       }
+      ctx!.putImageData(image, 0, 0);
     }
 
-    function loop(time: number): void {
-      draw(time);
+    function loop(now: number): void {
+      if (now - last >= FRAME_MS) {
+        last = now;
+        draw(now / 1000);
+      }
       if (visible) frame = requestAnimationFrame(loop);
     }
 
     function start(): void {
       cancelAnimationFrame(frame);
-      if (still) draw(1800);
+      if (still) draw(20);
       else frame = requestAnimationFrame(loop);
     }
 
@@ -130,19 +162,19 @@ function SoundField(): ReactElement {
       target.x = (event.clientX - box.left) / box.width;
       target.y = (event.clientY - box.top) / box.height;
       if (still) {
-        source.x = target.x;
-        source.y = target.y;
-        draw(1800);
+        light.x = target.x;
+        light.y = target.y;
+        draw(20);
       }
     }
 
     const sizeWatch = new ResizeObserver(() => {
       resize();
-      if (still) draw(1800);
+      draw(still ? 20 : performance.now() / 1000);
     });
     sizeWatch.observe(canvas);
 
-    // stop drawing once the hero has scrolled away
+    // stop drawing once the fog has scrolled away
     const viewWatch = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) start();
@@ -164,7 +196,7 @@ function SoundField(): ReactElement {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="field" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className="fog" aria-hidden="true" />;
 }
 
 function External({ href, className, children }: { readonly href: string; readonly className?: string; readonly children: ReactNode }): ReactElement {
@@ -180,56 +212,66 @@ export default function App(): ReactElement {
   return (
     <>
       <header className="hero">
-        <SoundField />
+        <Fog />
         <div className="hero-text">
-          <h1 className="wordmark">Meowzya</h1>
-          <p className="tagline">Game soundtracks, rearranged.</p>
-          <a className="listen" href="#listen">
-            Listen now
+          <h1 className="name">meowzya</h1>
+          <p className="genre">post-rock, ambient, doom.</p>
+          <a className="down" href="#originals">
+            listen
           </a>
         </div>
       </header>
 
       <main className="page">
-        <section className="listen-block" id="listen" aria-labelledby="listen-title">
-          <h2 id="listen-title" className="heading">
-            Listen
+        <section id="originals" className="block" aria-labelledby="originals-title">
+          <h2 id="originals-title" className="heading">
+            originals
           </h2>
-
+          <ul className="releases">
+            {RELEASES.map((release) => (
+              <li key={release.title}>
+                <External className="release" href={release.href}>
+                  {release.title}
+                </External>
+              </li>
+            ))}
+          </ul>
           <iframe
             className="player"
-            title="Meowzya on Spotify"
-            src={`https://open.spotify.com/embed/artist/${SPOTIFY_ID}?utm_source=generator&theme=0`}
+            title="meowzya on Spotify"
+            src={`https://open.spotify.com/embed/artist/${SPOTIFY_ARTIST}?utm_source=generator&theme=0`}
             height="352"
             loading="lazy"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
           />
+        </section>
 
+        <section className="block" aria-labelledby="games-title">
+          <h2 id="games-title" className="heading">
+            game music
+          </h2>
+          <p className="prose">
+            I also rework music from games, each one with its own video.{" "}
+            <External href="https://www.youtube.com/@meowzyatheone">Watch them on YouTube.</External>
+          </p>
+        </section>
+
+        <section className="block" aria-labelledby="listen-title">
+          <h2 id="listen-title" className="heading">
+            listen
+          </h2>
           <ul className="platforms">
             {PLATFORMS.map((platform) => (
               <li key={platform.name}>
-                <External className="platform" href={platform.href}>
-                  <span className="platform-name">{platform.name}</span>
-                  <span className="platform-what">{platform.what}</span>
-                </External>
+                <External href={platform.href}>{platform.name}</External>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="about" aria-labelledby="about-title">
-          <h2 id="about-title" className="heading">
-            About
-          </h2>
-          <p className="about-text">
-            Meowzya takes music from games and arranges it again, produced in FL Studio. Every track gets its own music
-            video. Made in Almaty, Kazakhstan.
-          </p>
-        </section>
-
-        <section className="contact" aria-labelledby="contact-title">
+        <section className="block" aria-labelledby="contact-title">
           <h2 id="contact-title" className="heading">
-            Contact
+            contact
           </h2>
           <dl className="contacts">
             {CONTACTS.map((contact) => (
@@ -244,7 +286,7 @@ export default function App(): ReactElement {
         </section>
       </main>
 
-      <footer className="footer">&copy; {new Date().getFullYear()} Meowzya</footer>
+      <footer className="footer">meowzya, {new Date().getFullYear()}</footer>
     </>
   );
 }
