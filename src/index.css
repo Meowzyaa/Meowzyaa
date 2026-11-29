@@ -197,8 +197,11 @@ a:focus-visible {
   width: 100%;
   margin-top: clamp(28px, 4vw, 44px);
   border: 0;
-  border-radius: 0;
-  background: #14181c;
+  /* Spotify draws its own rounded card; match its corners so nothing shows behind them */
+  border-radius: 12px;
+  /* the page is dark and the embed is not, and that mismatch makes browsers paint
+     the frame white behind the card's corners; matching the scheme keeps it clear */
+  color-scheme: normal;
   filter: grayscale(0.35);
 }
 
