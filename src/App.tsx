@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import PreSave from "./PreSave";
 
 const SPOTIFY_ARTIST = "6L0O8uaWjw0r8qKMVH20DM";
 
@@ -223,6 +224,8 @@ export default function App(): ReactElement {
       </header>
 
       <main className="page">
+        <PreSave />
+
         <section id="originals" className="block" aria-labelledby="originals-title">
           <h2 id="originals-title" className="heading">
             originals

@@ -205,6 +205,97 @@ a:focus-visible {
   filter: grayscale(0.35);
 }
 
+/* ---------- pre-save ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #14181c;
+}
+
+.card-title {
+  margin: 16px 0 0;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.card-kind,
+.card-date {
+  color: var(--ash);
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.card-kind {
+  margin-top: 4px;
+}
+
+.card-countdown {
+  display: block;
+  font-style: italic;
+}
+
+.card-button {
+  display: block;
+  margin-top: auto;
+  padding: 10px 16px;
+  border: 1px solid var(--bone);
+  text-align: center;
+  text-decoration: none;
+  font-size: 19px;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* the gap above the button, kept even when titles wrap to different lengths */
+.card-date {
+  margin-bottom: 18px;
+}
+
+.card-button:hover {
+  background: var(--lamp);
+  border-color: var(--lamp);
+  color: var(--slate);
+}
+
+/* three across once there is room; until then the heading sits above the
+   cards so they keep the full width */
+@media (min-width: 641px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+
+  .card-title {
+    font-size: 24px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 960px) {
+  .presave {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .presave > :not(.heading) {
+    grid-column: 1;
+  }
+}
+
 /* ---------- prose and lists ---------- */
 
 .prose {
