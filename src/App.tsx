@@ -13,7 +13,8 @@ const RELEASES = [
 const PLATFORMS = [
   { name: "spotify", href: `https://open.spotify.com/artist/${SPOTIFY_ARTIST}` },
   { name: "apple music", href: "https://music.apple.com/artist/meowzya/1887674441" },
-  { name: "youtube", href: "https://www.youtube.com/@meowzyatheone" }
+  { name: "youtube", href: "https://www.youtube.com/@meowzyatheone" },
+  { name: "bandcamp", href: "https://meowzya.bandcamp.com" }
 ] as const;
 
 const CONTACTS = [

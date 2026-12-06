@@ -307,8 +307,8 @@ a:focus-visible {
 .platforms {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px clamp(20px, 3vw, 40px);
-  font-size: clamp(26px, 3.2vw, 38px);
+  gap: 4px clamp(18px, 2.2vw, 28px);
+  font-size: clamp(26px, 2.9vw, 35px);
   line-height: 1.3;
 }
 

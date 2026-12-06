@@ -5,6 +5,7 @@ Post-rock, ambient and doom, with some game music on the side.
 - [YouTube](https://www.youtube.com/@meowzyatheone)
 - [Spotify](https://open.spotify.com/artist/6L0O8uaWjw0r8qKMVH20DM)
 - [Apple Music](https://music.apple.com/artist/meowzya/1887674441)
+- [Bandcamp](https://meowzya.bandcamp.com)
 
 Contact: meowzya@proton.me or [Telegram](https://t.me/roarinx).
 
