@@ -5,6 +5,7 @@ const SPOTIFY_ARTIST = "6L0O8uaWjw0r8qKMVH20DM";
 
 // Releases on Spotify, titles exactly as published there.
 const RELEASES = [
+  { title: "my own sadness", href: "https://open.spotify.com/album/5pBd8Y1rYM666CZ8md5XXU" },
   { title: "not sanctuary", href: "https://open.spotify.com/album/1B2dvw1egbyDhldpAiIrkx" },
   { title: "to be forgotten", href: "https://open.spotify.com/album/2huC93onXtZLt8cSn7Ipbm" },
   { title: "Gentle 54", href: "https://open.spotify.com/album/6458keX4zZ0l6bmR9XXGu6" }

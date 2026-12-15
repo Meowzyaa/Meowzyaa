@@ -15,8 +15,9 @@ export default function PreSave(): ReactElement | null {
   const today = useAlmatyToday();
   if (UPCOMING.length === 0) return null;
 
-  const releases = [...UPCOMING].sort((a, b) => a.date.localeCompare(b.date));
-  const anyUpcoming = releases.some((release) => daysUntil(release.date, today) > 0);
+  // releases without a date yet go last
+  const releases = [...UPCOMING].sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"));
+  const anyUpcoming = releases.some((release) => !release.date || daysUntil(release.date, today) > 0);
 
   return (
     <section id="pre-save" className="block presave" aria-labelledby="presave-title">
@@ -25,10 +26,10 @@ export default function PreSave(): ReactElement | null {
       </h2>
       <ul className="cards">
         {releases.map((release) => {
-          const days = daysUntil(release.date, today);
-          const upcoming = days > 0;
+          const days = release.date ? daysUntil(release.date, today) : null;
+          const upcoming = days === null || days > 0;
           return (
-            <li key={release.href} className="card">
+            <li key={release.title} className="card">
               <img
                 className="cover"
                 src={release.cover}
@@ -41,18 +42,20 @@ export default function PreSave(): ReactElement | null {
               <h3 className="card-title">{release.title}</h3>
               <p className="card-kind">{kind(release)}</p>
               <p className="card-date">
-                out {shortDate(release.date)}
-                {upcoming && <span className="card-countdown"> {countdown(days)}</span>}
+                {release.date ? `out ${shortDate(release.date)}` : "coming soon"}
+                {days !== null && days > 0 && <span className="card-countdown"> {countdown(days)}</span>}
               </p>
-              <a
-                className="card-button"
-                href={release.href}
-                target="_blank"
-                rel="noopener"
-                aria-label={`${upcoming ? "Pre-save" : "Listen to"} ${release.title}`}
-              >
-                {upcoming ? "Pre-save" : "Listen"}
-              </a>
+              {release.href && (
+                <a
+                  className="card-button"
+                  href={release.href}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`${upcoming ? "Pre-save" : "Listen to"} ${release.title}`}
+                >
+                  {upcoming ? "Pre-save" : "Listen"}
+                </a>
+              )}
             </li>
           );
         })}

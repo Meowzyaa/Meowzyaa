@@ -8,14 +8,17 @@
    - title: exactly as it should appear (kept lowercase if written so)
    - date:  release day, YYYY-MM-DD, counted from midnight in Almaty
    - href:  the LANDR smart link (pre-save before, listen after)
+
+   Leave out `date` or `href` until it is known. Without a date the card
+   says "coming soon" and sits last; without a link it has no button.
    ------------------------------------------------------------------ */
 
 export type Release = {
   readonly title: string;
   readonly type: "single" | "ep" | "album";
   readonly tracks?: number;
-  readonly date: string;
-  readonly href: string;
+  readonly date?: string;
+  readonly href?: string;
   readonly cover: string;
 };
 
@@ -41,6 +44,12 @@ export const UPCOMING: readonly Release[] = [
     date: "2027-01-15",
     href: "https://release.landr.com/059442325769",
     cover: "/covers/night-bus.jpg"
+  },
+  {
+    title: "screensaver",
+    type: "single",
+    href: "https://release.landr.com/059442512596",
+    cover: "/covers/screensaver.jpg"
   }
 ];
 
