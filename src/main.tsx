@@ -5,7 +5,10 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/eb-garamond/wght.css";
 import "@fontsource-variable/eb-garamond/wght-italic.css";
 import App from "./App.tsx";
+import { countOutgoingClicks } from "./analytics";
 import "./index.css";
+
+countOutgoingClicks();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
